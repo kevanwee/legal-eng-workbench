@@ -1,7 +1,14 @@
 import argparse
 import json
 from pathlib import Path
+import sys
 from . import core
+
+
+def show(value, indent=None):
+    # A redirected Windows console uses a legacy code page that cannot hold every script; escape there.
+    utf8 = (sys.stdout.encoding or "").lower().replace("-", "") == "utf8"
+    print(json.dumps(value, ensure_ascii=not utf8, indent=indent))
 
 
 def main(argv=None):
@@ -53,11 +60,12 @@ def main(argv=None):
             result = {"prompt": f"Use ${info['workflow']} to run the packaged workflow on the supplied inputs. Begin with scope, evidence and host capability checks.",
                       "channel": info["channel"], "model_invoked": False, "requires": "Install in the target host project and discover/reload the skill first."}
         elif cmd == "status":
+            core.read(args.project / "project.json")
             result = {"files": [n for n in ("brief.md", "manifest.json", "resolution.json", "candidate.json", "rehearsal.json", "review.json") if (args.project / n).exists()]}
             if (args.project / "candidate.json").exists(): result["candidate"] = core.current(args.project)[1]
         else: result = core.native(*args.args)
-        print(json.dumps(result, ensure_ascii=False, indent=2))
+        show(result, 2)
         return 1 if isinstance(result, dict) and result.get("passed") is False else 0
     except (core.WorkbenchError, OSError, ValueError, KeyError, TypeError) as exc:
-        print(json.dumps({"error": str(exc)}, ensure_ascii=False))
+        show({"error": f"Missing field {exc}" if isinstance(exc, KeyError) else str(exc)})
         return 2

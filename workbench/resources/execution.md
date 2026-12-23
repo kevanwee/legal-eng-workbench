@@ -4,8 +4,14 @@ The current session supplies reasoning and tool access. The runner never discove
 
 ## Start
 
-1. Read the blueprint and validate it. Present the proposed behavior to the lawyer and obtain confirmation of the exact returned `blueprint_hash`. Do not invent an approval. Already-recorded confirmation for this exact version can be reused.
-2. Inspect the actual available tools. Create a host inventory with `host`, `code_execution: true`, and `bindings`. Each binding contains `capability`, `kind: tool|human`, `verified: true`, and `tool` for tool bindings. Keep authentication in the host. Synthetic test bindings are never evidence of live availability.
+1. Read the blueprint and validate it. Present the proposed behavior to the lawyer in plain words and obtain a clear yes to it. Pass the returned `blueprint_hash` to `start` yourself. Do not invent an approval. Already-recorded confirmation for this exact version can be reused.
+2. Inspect the actual available tools. Create a host inventory with `host`, `code_execution: true`, and `bindings`. Each binding contains `capability`, `kind: tool|human`, `verified: true`, and `tool` for tool bindings. Keep authentication in the host. Synthetic test bindings are never evidence of live availability. `host` must be exactly one of `codex`, `claude-code`, `chatgpt`, `claude-chat` or `test`; no other fields are accepted:
+
+```json
+{"host": "claude-code", "code_execution": true,
+ "bindings": [{"capability": "id-from-the-manifest", "kind": "tool", "tool": "Read", "verified": true}]}
+```
+
 3. Put matter inputs in a separate JSON file. Start:
 
 ```text
@@ -19,7 +25,14 @@ LE next <run-id> --host host.json --db run.db
 
 Do not rerun an `already_issued` external task blindly. It may have completed before a connection interruption. Check its recorded intent and external system first.
 
-Submit a result file containing `run_id`, `task_id`, `attempt_id`, `status`, `outputs`, and `evidence`. A completed external action also requires `receipt`. A human decision requires `actor` and nonempty evidence from the actual human response.
+Submit a result file containing `run_id`, `task_id`, `attempt_id`, `status`, `outputs`, and `evidence`. A completed external action also requires `receipt`. A human decision requires `actor` and nonempty evidence from the actual human response. `status` is `completed`, `failed` or `uncertain`, and `evidence` is always a list of strings:
+
+```json
+{"run_id": "from next", "task_id": "from next", "attempt_id": "from next", "status": "completed",
+ "outputs": {"field-from-output_schema": "value"}, "evidence": ["agreement.txt, line 12"]}
+```
+
+For a human decision, add `"actor": "Name of the person who decided"`.
 
 ```text
 LE complete result.json --db run.db

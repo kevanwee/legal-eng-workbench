@@ -19,7 +19,7 @@ For meaningful labels, visible system references and work products, follow [mode
 - A sign-off that decides whether work proceeds needs an explicit exclusive route.
   A human/wait result alone does not gate its outgoing flow. Test refusal and approval.
 - IDs use lowercase letters/digits/hyphens, beginning with a letter, at most 63 characters. IDs for nodes, lanes, edges, messages, and subprocesses are distinct within a model.
-- Tasks have `inputs`, `input_schema`, `output_schema`, `instructions`, and `required_capabilities`. Human/wait nodes execute as human; AI/integration nodes execute as agent. Control nodes execute as runner.
+- Every task in both the As-Is and To-Be models, including human ones, has `inputs`, `input_schema`, `output_schema`, `instructions`, and `required_capabilities` (use `[]` when none). Human/wait nodes execute as human; AI/integration nodes execute as agent. Control nodes execute as runner.
 - `inputs` maps each task input field to `input.<field>` or `tasks.<node-id>.<output-field>`. Only mapped fields enter the task envelope. Inputs cannot read future/skipped tasks; use separate downstream tasks when branches have different data availability.
 - Validation requires declared required source paths and a producer completed on every
   incoming route. Parallel joins combine completed branch outputs; alternative routes
@@ -34,9 +34,32 @@ For meaningful labels, visible system references and work products, follow [mode
 - External lanes are black-box participants. `messages` connect an internal node to an external lane; execution waits at an explicit internal `wait` task. Messages alone do not send anything.
 - Set `external_effect: true` for any externally mutating action. A successful result then requires a receipt and evidence. Use `allow_human_fallback: true` only when that fallback is part of the proposed blueprint.
 
+## Documents as inputs
+
+When the work starts from a file, make the input its path (for example `contract_file`), not its pasted text. State in the method how to read each expected format in full, including tables, automatic clause numbers, footnotes and tracked changes, and to report anything it could not read. In Python, `python-docx`'s `doc.paragraphs` silently skips tables, footnotes and tracked insertions, and never includes automatic clause numbers. Leave matching a clause to a criterion to the agent's reading; do not reduce it to string rules. If a citation is needed, make the output schema carry the clause reference and exact quote for each finding, so a missing one is rejected.
+
+## Rehearsal suite
+
+`rehearse --suite` takes one JSON file. `inputs`, `host` and `outputs` at the top are shared; a case can override any of them. `outputs` is keyed by task node ID (`ai`, `integration`, `human`, `wait`) and must match that node's `output_schema`. Use a list when a node is visited more than once. `outcome` is the end node's `outcome.code`; `business_success` is its `successful` value.
+
+```json
+{"synthetic": true,
+ "inputs": {"contract_file": "SYNTHETIC.docx"},
+ "host": {"host": "test", "code_execution": true,
+          "bindings": [{"capability": "document-review", "kind": "tool", "tool": "synthetic", "verified": true}]},
+ "outputs": {"review-contract": {"findings": "SYNTHETIC findings"}},
+ "cases": [
+  {"name": "approve", "outputs": {"lawyer-decision": {"decision": "approve"}},
+   "expected": {"status": "completed", "business_success": true, "outcome": "approved"}},
+  {"name": "reject", "outputs": {"lawyer-decision": {"decision": "reject"}},
+   "expected": {"status": "completed", "business_success": false, "outcome": "returned"}}]}
+```
+
+A case can also expect `"status": "start-refused"` with `"business_success": null`, for example when its `host` lacks a capability.
+
 ## Commands
 
-Here and in the execution guide, `LE` means `python <skill-directory>/scripts/legal-engineering.pyz` (or `python -m legal_engineering` in the source checkout).
+Here and in the execution guide, `LE` means `legal-workbench runtime` while authoring, and `python <skill-directory>/scripts/runtime.pyz` in a released package.
 
 ```text
 LE validate manifest.json --draft
