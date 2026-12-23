@@ -34,7 +34,7 @@ cd legal-eng-workbench
 python -m venv .venv
 .venv/bin/python -m pip install .            # Windows: .venv\Scripts\python.exe -m pip install .
 .venv/bin/python scripts/install_workbench_skill.py --host codex   # or --host claude-code
-.venv/bin/python scripts/demo.py             # optional: full synthetic journey, 1–2 minutes
+.venv/bin/python scripts/demo.py             # optional: full synthetic journey, about a minute
 ```
 
 The skill holds the instructions; the Python package holds the commands. Installing only the skill leaves the agent without `legal-workbench`. If your virtual environment is not activated, tell the agent which interpreter to use. Start a new agent session after installing a skill so the host discovers it.
@@ -58,6 +58,8 @@ legal-workbench install releases/consent-triage/0.1.0 --target path/to/matter-pr
 This installs the package at `.agents/skills/consent-triage` (Codex) or `.claude/skills/consent-triage` (Claude Code). Open that project in a new session and ask:
 
 > Use $consent-triage on corpus/*.txt against criteria.txt. Partner decisions are mine to make.
+
+In Claude Code, type `/consent-triage` instead of `$consent-triage`, or just describe the work.
 
 The package contains `SKILL.md`, the process model and diagrams, its methods with input/output schemas, and its own runtime. The receiving project does not need this repository or a Python package install. Python 3.11+ is all it needs.
 
@@ -89,7 +91,7 @@ Exit codes are `0` for success, `1` when a rehearsal does not match its expectat
 
 ## Limits
 
-A reviewed release records who attested to it; it does not certify identity or legal correctness. Rehearsals check routing with supplied outputs. Only a live host run, like the one above, tests the quality of the analysis. So far, generated skills have been exercised live in Codex CLI on Windows. Claude Code installation is implemented and tested mechanically, but no live Claude Code run has been recorded yet. See [next steps](docs/next-steps.md) for open work.
+A reviewed release records who attested to it; it does not certify identity or legal correctness. Rehearsals check routing with supplied outputs. Only a live host run, like the one above, tests the quality of the analysis. Generated skills have been exercised live in Codex CLI and Claude Code on Windows. In Claude Code the skills triggered from plain requests that did not name them. The agent reads documents with whatever tools it has: automatic Word clause numbers are usually not visible to it, so expect headings and quotes rather than numbers, and check any number you see. See [next steps](docs/next-steps.md) for open work.
 
 ## More
 

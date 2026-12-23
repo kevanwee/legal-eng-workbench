@@ -27,3 +27,15 @@ The bundled runtime was later re-pinned to upstream revision `4541864` (artifact
 ## Subsequent fresh-host audit
 
 The [installation/invocation audit](host-audit/README.md) adds actual Codex model authoring of a new workflow. It also exposes a limitation the original same-process tests did not catch: a sandbox-created installed package was readable in its creating session but inaccessible to a fresh host scanner. The later generated-skill model turn also failed on a usage limit. A normal-process reinstallation passed native validation, but no fresh sandboxed source-document analysis completed. These findings narrow the portability claim; they do not invalidate the recorded mechanical tests.
+
+## Live Claude Code runs, 23 December 2026
+
+Run on Windows with Claude Code 2.1.77 (Sonnet), project skills only, using plain requests that did not name a skill. Decisions were simulated.
+
+**Authoring.** Asked for a reusable first pass on supplier contracts against a changing checklist, a session found the authoring skill, modelled the process, rehearsed approve, negotiate and unreadable-file routes, and released a rehearsal package. The first run guessed the rehearsal suite format wrong three times and took pasted text as input. After the suite format and document-input guidance were added, a second run took the contract as a file; it took 8 minutes instead of 11.5 and cost US$1.52 instead of US$2.53. These are single runs, so treat the difference as indicative.
+
+**Using the package.** Fresh sessions reviewed a public US-style master services agreement template (Word) against a ten-item synthetic checklist, with an answer key written beforehand. All four complete runs matched the key on all ten items, including a decoy: a duty on the customer, not the supplier, to report incidents. No session started without the user's confirmation or recorded a lawyer decision that had not been given.
+
+**Defect found.** Word generates clause numbers automatically, so they are missing from extracted text. The first two runs cited numbers anyway, and several were wrong when compared with Word (for example 9.2 for clause 10.2). Generated packages now tell the agent to cite headings and quotes when it cannot see the number, and to say so. Two repeat runs cited no clause numbers, and every quote was found in the document.
+
+Not tested: scanned documents, contracts with tracked changes, long agreements, other models, or a real lawyer's review of the output.
