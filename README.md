@@ -2,6 +2,8 @@
 
 **Turn a description of legal work into a reviewed, versioned skill that any agent host can run.**
 
+Walk through the journey, including a blocked release: <https://kevanwee.github.io/legal-eng-workbench/>
+
 You describe a piece of legal work. Your coding agent (Codex, Claude Code) models it as a process, writes the methods, and rehearses the approval and rejection paths. This workbench validates each step, blocks release until a reviewer approves, and packages the result as a self-contained skill. Anyone can then install it and invoke it with `$skill-name`.
 
 ![Describe → model → reuse or generate → rehearse and review → release → invoke](docs/assets/journey.svg)
