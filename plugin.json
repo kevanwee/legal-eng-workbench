@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "legal-eng-workbench",
+  "description": "Turn a described process into a rehearsed, reviewed and released skill.",
+  "author": {
+    "name": "Kevan Wee"
+  },
+  "repository": "https://github.com/kevanwee/legal-eng-workbench",
+  "license": "MIT"
+}
